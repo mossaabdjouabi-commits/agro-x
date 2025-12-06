@@ -1,0 +1,96 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroX Hybridization Predictor</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h1 class="text-success mb-4">🌱 AgroX Plant Hybridization Predictor</h1>
+    
+    <div class="card p-4 shadow-sm">
+        <form id="predictForm">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label>Perenniality (0=Annual,1=Perennial)</label>
+                    <input type="number" name="Perenniality" min="0" max="1" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Woodiness (0=Herbaceous,1=Woody)</label>
+                    <input type="number" name="Woodiness" min="0" max="1" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Genome Size</label>
+                    <input type="number" step="0.1" name="Genome_size" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label>Pollination Wind (0/1)</label>
+                    <input type="number" name="Pollination_wind" min="0" max="1" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Pollination Insect (0/1)</label>
+                    <input type="number" name="Pollination_insect" min="0" max="1" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Pollination Self (0/1)</label>
+                    <input type="number" name="Pollination_self" min="0" max="1" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label>Drought Tolerance (0-1)</label>
+                    <input type="number" step="0.01" name="Drought_tolerance" min="0" max="1" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Salinity Tolerance (0-1)</label>
+                    <input type="number" step="0.01" name="Salinity_tolerance" min="0" max="1" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Disease Resistance (0-1)</label>
+                    <input type="number" step="0.01" name="Disease_resistance" min="0" max="1" class="form-control" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3">Predict</button>
+        </form>
+        
+        <div id="result" class="mt-4 fs-5"></div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.getElementById('predictForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {};
+    formData.forEach((value, key) => { data[key] = parseFloat(value); });
+    
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+    
+    const result = await response.json();
+    document.getElementById('result').innerHTML = 
+        `Prediction: <b>${result.result}</b><br>Probability: <b>${result.probability}%</b>`;
+});
+</script>
+
+</body>
+</html>
